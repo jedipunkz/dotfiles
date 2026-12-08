@@ -445,5 +445,6 @@
       "command": "codex",
       "type": "stdio"
     }
-  }
+  },
+  "switchModelsOnFlag": false
 }
