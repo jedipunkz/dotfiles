@@ -14,6 +14,8 @@ MODEL=$(echo "$input" | jq -r '.model.display_name // "Claude"')
 EFFORT=$(echo "$input" | jq -r '.effort.level // empty')
 CURRENT_DIR=$(echo "$input" | jq -r '.workspace.current_dir // "~"')
 DIR_NAME=${CURRENT_DIR##*/}
+# Session name set by /rename or --name; absent until one is set
+SESSION_NAME=$(echo "$input" | jq -r '.session_name // empty')
 
 # Worktree name: git_worktree covers any linked worktree, worktree.name only --worktree sessions
 WORKTREE=$(echo "$input" | jq -r '.workspace.git_worktree // .worktree.name // empty')
@@ -119,7 +121,10 @@ pace_seg() {
   fi
 }
 
-# ── Worktree and PR segments ─────────────────────────────────────────────────
+# ── Session, worktree and PR segments ────────────────────────────────────────
+SESSION_SEG=""
+[ -n "$SESSION_NAME" ] && SESSION_SEG="${YELLOW}🏷️ ${SESSION_NAME//%/%%}${RESET} ${GRAY}|${RESET} "
+
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
 
@@ -174,7 +179,7 @@ else
   DIFF_SEG=""
 fi
 
-printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
+printf "${SESSION_SEG}🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
 
 # ── Usage rate limit bars ────────────────────────────────────────────────────
 # Assigns WINDOW_SEG. Each window may be absent independently (and the whole
