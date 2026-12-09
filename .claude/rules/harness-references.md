@@ -94,12 +94,13 @@ denial を `tool_input` 付きで捕捉）、`PostToolUseFailure`、`StopFailure
 ### Skills（`.claude/skills/`）
 
 skill の実体はここ 1 箇所。Claude Code は `~/.claude/skills` を直接読み、Codex と Gemini は
-`~/.agents/skills`（setup.sh が張る symlink）経由で同じ実体を読む。3 つとも同じ 59 件を見る。
+`~/.agents/skills`（setup.sh が張る symlink）経由で同じ実体を読む。3 つとも同じ 60 件を見る。
 
 | スキル | 役割 |
 |---|---|
 | `codex-review` | OpenAI Codex CLI によるコード・設定ファイルレビュー |
 | `finance-mcp` | 株価・為替・暗号資産・財務データを MCP 経由で取得・分析 |
+| `prospectus-analysis` | 世界の企業の目論見書と最新決算を一次情報から取得して分析 |
 | `github-publish` | branch push と PR 作成の workflow |
 | `systematic-debugging` | pstack の bug-fix playbook と root-cause 系 principle へ誘導 |
 | `test-driven-development` | pstack の `tdd` とテスト系 principle へ誘導 |

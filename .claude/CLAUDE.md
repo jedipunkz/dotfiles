@@ -156,6 +156,7 @@ skill を書くときは特定のエージェントに依存しない書き方�
 |---|---|
 | `codex-review` | Codex CLI によるコード・設定レビュー |
 | `finance-mcp` | 株価・為替・財務データを MCP 経由で取得（MCP サーバ登録が前提） |
+| `prospectus-analysis` | 世界の企業の目論見書と最新決算を一次情報から取得して分析 |
 | `github-publish` | branch push と PR 作成の workflow |
 | `systematic-debugging` | pstack の bug-fix playbook と root-cause 系 principle へ誘導 |
 | `test-driven-development` | pstack の `tdd` とテスト系 principle へ誘導 |
