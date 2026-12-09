@@ -152,11 +152,12 @@ researcher → findings → implement → shell-reviewer → verdict → commit
 
 ## skill 一覧
 
-59 件すべて `.claude/skills/` にあり、Claude Code / Codex / Gemini から見える。
+60 件すべて `.claude/skills/` にあり、Claude Code / Codex / Gemini から見える。
 呼び出しは Codex と Gemini が `$<name>`、Claude Code が `/<name>`。
 
 - `codex-review` - ネストした Codex CLI でレビューする。通常は Codex 組み込みの `/review` を優先する。
 - `finance-mcp` - 株価・為替・財務データを alphavantage / twelvedata / edinetdb の MCP サーバ経由で取得する。
+- `prospectus-analysis` - 世界の企業の目論見書と最新決算を規制当局・取引所の一次情報から取得して分析する。
 - `github-publish` - `gh` による branch push と PR 作成の workflow。
 - `systematic-debugging` - pstack の bug-fix playbook と root-cause 系 principle へ誘導する。
 - `test-driven-development` - pstack の `tdd` とテスト系 principle へ誘導する。

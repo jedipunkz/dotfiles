@@ -6,6 +6,7 @@
 |---|---|
 | `codex-review` | Codex CLI によるコード・設定レビュー |
 | `finance-mcp` | 株価・為替・財務データを MCP 経由で取得 |
+| `prospectus-analysis` | 世界の企業の目論見書と最新決算を一次情報から取得して分析 |
 | `github-publish` | branch push と PR 作成の workflow |
 | `monitor-triage` | Slack 通知からのモニタリングトリアージ |
 | `renovate-auto-merge` | 当日の Renovate PR を approve し、CI 完了を待って squash merge する |
