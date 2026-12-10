@@ -417,6 +417,7 @@
   },
   "showThinkingSummaries": true,
   "skipDangerousModePermissionPrompt": true,
+  "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
@@ -446,6 +447,5 @@
       "command": "codex",
       "type": "stdio"
     }
-  },
-  "switchModelsOnFlag": false
+  }
 }
