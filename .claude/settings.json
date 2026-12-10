@@ -119,7 +119,8 @@
       "~/ghq"
     ]
   },
-  "model": "opus",
+  "model": "fable",
+  "fallbackModel": ["opus"],
   "hooks": {
     "CwdChanged": [
       {
