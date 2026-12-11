@@ -119,7 +119,8 @@
       "~/ghq"
     ]
   },
-  "model": "opus",
+  "model": "fable",
+  "fallbackModel": ["opus"],
   "hooks": {
     "CwdChanged": [
       {
@@ -416,6 +417,7 @@
   },
   "showThinkingSummaries": true,
   "skipDangerousModePermissionPrompt": true,
+  "switchModelsOnFlag": false,
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "autoMode": {
@@ -445,6 +447,5 @@
       "command": "codex",
       "type": "stdio"
     }
-  },
-  "switchModelsOnFlag": false
+  }
 }
