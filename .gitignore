@@ -43,6 +43,9 @@ auto-save-list
 # Claude Code syncs claude.ai account skills here on startup.
 /.claude/skills/synced/
 
+# Claude Code moves deleted skills here.
+/.claude/skills/.trash/
+
 # setup.sh backup destination
 /backup/
 
