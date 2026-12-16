@@ -55,6 +55,15 @@ command = "~/.config/herdr/pane-picker.py"
 width = "80%"
 height = "80%"
 
+# claude code の ctrl+z suspend はバイナリにハードコードされていて
+# keybindings.json では無効化できないため、herdr 層で ctrl+z を横取りして捨てる。
+# 副作用: herdr 内の全ペインで ctrl+z (suspend) が効かなくなる
+[[keys.command]]
+key = "ctrl+z"
+type = "shell"
+command = "true"
+description = "drop ctrl+z (prevent accidental suspend of claude code)"
+
 # git worktree
 [worktrees]
 directory = "~/gm/.worktrees"
