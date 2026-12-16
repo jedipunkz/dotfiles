@@ -57,6 +57,25 @@ config.colors = {
   selection_bg = '#C2185B',
 }
 
+-- キー
+-- Claude Code は ctrl+z の suspend がバイナリにハードコードされており
+-- keybindings.json では無効化できないため、claude が前面プロセスの間だけ
+-- ターミナル側で ctrl+z を破棄する
+config.keys = {
+  {
+    key = 'z',
+    mods = 'CTRL',
+    action = wezterm.action_callback(function(window, pane)
+      local proc = pane:get_foreground_process_name()
+      local name = proc and proc:match('[^/\\]+$') or ''
+      if name == 'claude' then
+        return
+      end
+      window:perform_action(act.SendString '\x1a', pane)
+    end),
+  },
+}
+
 -- マウス
 config.mouse_bindings = {
   -- 右クリックでペースト

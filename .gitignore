@@ -58,3 +58,6 @@ auto-save-list
 
 # Karabiner-Elements writes timestamped backups here on every config change.
 /.config/karabiner/automatic_backups/
+
+# Backups written by tools (e.g. orca) when they patch agent configs.
+*.bak
