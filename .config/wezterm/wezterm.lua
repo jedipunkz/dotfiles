@@ -25,7 +25,7 @@ config.font_size = 14
 if is_linux then
   config.font_size = 12
 elseif is_mac then
-  config.font_size = wezterm.hostname() == 'bob-san.local' and 15.4 or 14.2
+  config.font_size = wezterm.hostname() == 'bob-san.local' and 14.4 or 14.2
 end
 
 -- ウィンドウ
