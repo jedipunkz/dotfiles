@@ -43,6 +43,9 @@ auto-save-list
 # Claude Code syncs claude.ai account skills here on startup.
 /.claude/skills/synced/
 
+# Claude Code moves deleted skills here.
+/.claude/skills/.trash/
+
 # setup.sh backup destination
 /backup/
 
@@ -55,3 +58,6 @@ auto-save-list
 
 # Karabiner-Elements writes timestamped backups here on every config change.
 /.config/karabiner/automatic_backups/
+
+# Backups written by tools (e.g. orca) when they patch agent configs.
+*.bak

@@ -16,6 +16,12 @@
         "enter": "autocomplete:accept",
         "ctrl+enter": "autocomplete:accept"
       }
+    },
+    {
+      "context": "Chat",
+      "bindings": {
+        "ctrl+alt+g": "command:orca-agent-view"
+      }
     }
   ]
 }

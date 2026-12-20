@@ -25,7 +25,7 @@ config.font_size = 14
 if is_linux then
   config.font_size = 12
 elseif is_mac then
-  config.font_size = wezterm.hostname() == 'bob-san.local' and 15.4 or 14.2
+  config.font_size = wezterm.hostname() == 'bob-san.local' and 14.4 or 14.2
 end
 
 -- ウィンドウ
@@ -55,6 +55,25 @@ config.colors = {
   cursor_fg = 'black',
   selection_fg = 'white',
   selection_bg = '#C2185B',
+}
+
+-- キー
+-- Claude Code は ctrl+z の suspend がバイナリにハードコードされており
+-- keybindings.json では無効化できないため、claude が前面プロセスの間だけ
+-- ターミナル側で ctrl+z を破棄する
+config.keys = {
+  {
+    key = 'z',
+    mods = 'CTRL',
+    action = wezterm.action_callback(function(window, pane)
+      local proc = pane:get_foreground_process_name()
+      local name = proc and proc:match('[^/\\]+$') or ''
+      if name == 'claude' then
+        return
+      end
+      window:perform_action(act.SendString '\x1a', pane)
+    end),
+  },
 }
 
 -- マウス
