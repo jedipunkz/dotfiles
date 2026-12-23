@@ -1,10 +1,10 @@
 -- ウィンドウレイアウト保存/復元モジュール
--- WiFi SSID別にウィンドウ配置を保存・復元
+-- 接続中モニターセット（全スクリーン UUID のソート連結）別にウィンドウ配置を保存・復元
+-- 復元時、保存されたアプリが未起動なら起動してから配置する
 -- マルチモニター・全Spaces対応
 
-local hyper = {"cmd", "ctrl"}
+local hyper = {"ctrl", "cmd"}
 
--- ウィンドウ位置の保存/復元（WiFi SSID別）
 local WINDOW_LAYOUTS_FILE = os.getenv("HOME") .. "/.hammerspoon/window_layouts.json"
 
 -- JSONファイルからレイアウトを読み込む
@@ -49,13 +49,24 @@ local function saveWindowLayouts(layouts)
   return true
 end
 
--- 現在のWiFi SSIDを取得
-local function getCurrentSSID()
-  local ssid = hs.wifi.currentNetwork()
-  if not ssid then
-    return "no_wifi"
+-- 接続中モニターセットの識別キー（UUID をソートして連結）
+local function getMonitorSetKey()
+  local uuids = {}
+  for _, screen in ipairs(hs.screen.allScreens()) do
+    table.insert(uuids, screen:getUUID())
   end
-  return ssid
+  table.sort(uuids)
+  return table.concat(uuids, "+")
+end
+
+-- モニターセットの表示名（アラート用）
+local function getMonitorSetLabel()
+  local names = {}
+  for _, screen in ipairs(hs.screen.allScreens()) do
+    table.insert(names, screen:name())
+  end
+  table.sort(names)
+  return table.concat(names, " + ")
 end
 
 -- 保存されたスクリーン情報から適切なスクリーンを見つける
@@ -82,91 +93,8 @@ local function findScreen(savedScreenUUID, savedScreenName)
   return hs.screen.mainScreen()
 end
 
--- cmd+ctrl+[: 全ウィンドウの位置を現在のWiFi SSIDで保存（マルチモニター・全Spaces対応）
-hs.hotkey.bind(hyper, "[", function()
-  local ssid = getCurrentSSID()
-  local savedWindows = {}
-  local count = 0
-
-  -- 全Spacesのウィンドウを取得（現在のSpace + 他のSpaces）
-  local wf_current = hs.window.filter.new():setCurrentSpace(true)
-  local wf_other = hs.window.filter.new():setCurrentSpace(false)
-
-  local allWindows = {}
-  -- 他のSpacesのウィンドウを追加
-  for _, win in ipairs(wf_other:getWindows()) do
-    table.insert(allWindows, win)
-  end
-  -- 現在のSpaceのウィンドウを追加
-  for _, win in ipairs(wf_current:getWindows()) do
-    table.insert(allWindows, win)
-  end
-
-  for _, win in ipairs(allWindows) do
-    local app = win:application()
-    if app and win:isStandard() then
-      local frame = win:frame()
-      local screen = win:screen()
-      local screenFrame = screen:frame()
-      local key = app:bundleID() .. ":" .. win:title()
-
-      -- スクリーン内の相対位置を計算（0.0 ~ 1.0）
-      local relativeX = (frame.x - screenFrame.x) / screenFrame.w
-      local relativeY = (frame.y - screenFrame.y) / screenFrame.h
-      local relativeW = frame.w / screenFrame.w
-      local relativeH = frame.h / screenFrame.h
-
-      -- Spaces情報を取得
-      local spaces = hs.spaces.windowSpaces(win:id())
-      local spaceID = spaces and spaces[1] or nil
-
-      savedWindows[key] = {
-        bundleID = app:bundleID(),
-        appName = app:name(),
-        title = win:title(),
-        -- 絶対座標（後方互換性のため残す）
-        x = frame.x,
-        y = frame.y,
-        w = frame.w,
-        h = frame.h,
-        -- スクリーン情報
-        screenUUID = screen:getUUID(),
-        screenName = screen:name(),
-        screenW = screenFrame.w,
-        screenH = screenFrame.h,
-        -- スクリーン内相対位置
-        relativeX = relativeX,
-        relativeY = relativeY,
-        relativeW = relativeW,
-        relativeH = relativeH,
-        -- Spaces情報
-        spaceID = spaceID
-      }
-      count = count + 1
-    end
-  end
-
-  -- 既存のレイアウトを読み込んで更新
-  local layouts = loadWindowLayouts()
-  layouts[ssid] = savedWindows
-
-  if saveWindowLayouts(layouts) then
-    hs.alert.show("保存: " .. count .. " ウィンドウ (" .. ssid .. ")")
-  end
-end)
-
--- cmd+ctrl+]: 現在のWiFi SSIDに対応する位置を復元（マルチモニター・全Spaces対応）
-hs.hotkey.bind(hyper, "]", function()
-  local ssid = getCurrentSSID()
-  local layouts = loadWindowLayouts()
-  local savedWindows = layouts[ssid]
-
-  if not savedWindows or next(savedWindows) == nil then
-    hs.alert.show("保存されたレイアウトがありません (" .. ssid .. ")")
-    return
-  end
-
-  -- 全Spacesのウィンドウを取得（現在のSpace + 他のSpaces）
+-- 全Spacesのウィンドウを取得（現在のSpace + 他のSpaces）
+local function getAllWindows()
   local wf_current = hs.window.filter.new():setCurrentSpace(true)
   local wf_other = hs.window.filter.new():setCurrentSpace(false)
 
@@ -177,125 +105,56 @@ hs.hotkey.bind(hyper, "]", function()
   for _, win in ipairs(wf_current:getWindows()) do
     table.insert(allWindows, win)
   end
+  return allWindows
+end
 
-  -- 保存データの数をカウント
-  local savedCount = 0
-  for _ in pairs(savedWindows) do
-    savedCount = savedCount + 1
+-- 1ウィンドウを保存データの位置へ移動
+local function placeWindow(win, data)
+  local targetScreen = findScreen(data.screenUUID, data.screenName)
+  local screenFrame = targetScreen:frame()
+
+  -- 相対位置が保存されている場合はそれを使用、なければ絶対座標を使用
+  local newFrame
+  if data.relativeX and data.relativeY and data.relativeW and data.relativeH then
+    newFrame = {
+      x = screenFrame.x + (screenFrame.w * data.relativeX),
+      y = screenFrame.y + (screenFrame.h * data.relativeY),
+      w = screenFrame.w * data.relativeW,
+      h = screenFrame.h * data.relativeH
+    }
+  else
+    newFrame = {x = data.x, y = data.y, w = data.w, h = data.h}
   end
 
-  print("=== ウィンドウ復元デバッグ ===")
-  print("保存データ数: " .. savedCount)
-  print("現在のウィンドウ数: " .. #allWindows)
+  win:setFrame(newFrame)
 
-  -- 復元済みウィンドウIDを記録
-  local restoredWindowIDs = {}
-  local restoredCount = 0
-
-  -- フェーズ1: タイトル完全一致で復元
-  for key, data in pairs(savedWindows) do
-    print("\n保存データ: " .. key)
-    print("  bundleID: " .. data.bundleID)
-    print("  title: " .. data.title)
-
-    for _, win in ipairs(allWindows) do
-      local app = win:application()
-      if app and app:bundleID() == data.bundleID and not restoredWindowIDs[win:id()] then
-        print("  マッチ候補: " .. win:title())
-
-        if win:title() == data.title then
-          print("  ✓ 完全一致で復元")
-
-          -- 適切なスクリーンを見つける
-          local targetScreen = findScreen(data.screenUUID, data.screenName)
-          local screenFrame = targetScreen:frame()
-
-          -- 相対位置が保存されている場合はそれを使用、なければ絶対座標を使用
-          local newFrame
-          if data.relativeX and data.relativeY and data.relativeW and data.relativeH then
-            newFrame = {
-              x = screenFrame.x + (screenFrame.w * data.relativeX),
-              y = screenFrame.y + (screenFrame.h * data.relativeY),
-              w = screenFrame.w * data.relativeW,
-              h = screenFrame.h * data.relativeH
-            }
-          else
-            newFrame = {x = data.x, y = data.y, w = data.w, h = data.h}
-          end
-
-          win:setFrame(newFrame)
-
-          -- Spacesへの移動
-          if data.spaceID then
-            local allSpaces = hs.spaces.allSpaces()
-            local spaceExists = false
-            for _, screenSpaces in pairs(allSpaces) do
-              for _, spaceID in ipairs(screenSpaces) do
-                if spaceID == data.spaceID then
-                  spaceExists = true
-                  break
-                end
-              end
-              if spaceExists then break end
-            end
-            if spaceExists then
-              hs.spaces.moveWindowToSpace(win:id(), data.spaceID)
-            end
-          end
-
-          restoredWindowIDs[win:id()] = true
-          restoredCount = restoredCount + 1
-          break
+  -- Spacesへの移動（保存時のSpaceがまだ存在する場合のみ）
+  if data.spaceID then
+    for _, screenSpaces in pairs(hs.spaces.allSpaces()) do
+      for _, spaceID in ipairs(screenSpaces) do
+        if spaceID == data.spaceID then
+          hs.spaces.moveWindowToSpace(win:id(), data.spaceID)
+          return
         end
       end
     end
   end
+end
 
-  -- フェーズ2: タイトルが一致しなかったものをbundleIDだけで復元
-  print("\n=== フェーズ2: bundleIDマッチング ===")
-  for key, data in pairs(savedWindows) do
+-- 保存データを現在のウィンドウに適用。復元数を返す
+local function applyLayout(savedWindows)
+  local allWindows = getAllWindows()
+  local restoredWindowIDs = {}
+  local restoredCount = 0
+
+  -- フェーズ1: bundleID + タイトル完全一致で復元
+  for _, data in pairs(savedWindows) do
     for _, win in ipairs(allWindows) do
       local app = win:application()
-      if app and app:bundleID() == data.bundleID and not restoredWindowIDs[win:id()] then
-        print("\n保存データ: " .. key)
-        print("  ✓ bundleIDマッチで復元: " .. win:title())
-
-        -- 適切なスクリーンを見つける
-        local targetScreen = findScreen(data.screenUUID, data.screenName)
-        local screenFrame = targetScreen:frame()
-
-        local newFrame
-        if data.relativeX and data.relativeY and data.relativeW and data.relativeH then
-          newFrame = {
-            x = screenFrame.x + (screenFrame.w * data.relativeX),
-            y = screenFrame.y + (screenFrame.h * data.relativeY),
-            w = screenFrame.w * data.relativeW,
-            h = screenFrame.h * data.relativeH
-          }
-        else
-          newFrame = {x = data.x, y = data.y, w = data.w, h = data.h}
-        end
-
-        win:setFrame(newFrame)
-
-        -- Spacesへの移動
-        if data.spaceID then
-          local allSpaces = hs.spaces.allSpaces()
-          local spaceExists = false
-          for _, screenSpaces in pairs(allSpaces) do
-            for _, spaceID in ipairs(screenSpaces) do
-              if spaceID == data.spaceID then
-                spaceExists = true
-                break
-              end
-            end
-            if spaceExists then break end
-          end
-          if spaceExists then
-            hs.spaces.moveWindowToSpace(win:id(), data.spaceID)
-          end
-        end
-
+      if app and app:bundleID() == data.bundleID
+          and not restoredWindowIDs[win:id()]
+          and win:title() == data.title then
+        placeWindow(win, data)
         restoredWindowIDs[win:id()] = true
         restoredCount = restoredCount + 1
         break
@@ -303,6 +162,109 @@ hs.hotkey.bind(hyper, "]", function()
     end
   end
 
-  print("\n復元完了: " .. restoredCount .. " / " .. savedCount)
-  hs.alert.show("復元: " .. restoredCount .. " ウィンドウ (" .. ssid .. ")")
+  -- フェーズ2: タイトルが一致しなかったものをbundleIDだけで復元
+  for _, data in pairs(savedWindows) do
+    for _, win in ipairs(allWindows) do
+      local app = win:application()
+      if app and app:bundleID() == data.bundleID and not restoredWindowIDs[win:id()] then
+        placeWindow(win, data)
+        restoredWindowIDs[win:id()] = true
+        restoredCount = restoredCount + 1
+        break
+      end
+    end
+  end
+
+  return restoredCount
+end
+
+-- ctrl+cmd+[: 全ウィンドウの位置を現在のモニターセットで保存
+hs.hotkey.bind(hyper, "[", function()
+  local key = getMonitorSetKey()
+  local savedWindows = {}
+  local count = 0
+
+  for _, win in ipairs(getAllWindows()) do
+    local app = win:application()
+    if app and win:isStandard() then
+      local frame = win:frame()
+      local screen = win:screen()
+      local screenFrame = screen:frame()
+
+      -- Spaces情報を取得
+      local spaces = hs.spaces.windowSpaces(win:id())
+      local spaceID = spaces and spaces[1] or nil
+
+      savedWindows[app:bundleID() .. ":" .. win:title()] = {
+        bundleID = app:bundleID(),
+        appName = app:name(),
+        title = win:title(),
+        -- 絶対座標（相対位置が無い旧データとの互換のため残す）
+        x = frame.x,
+        y = frame.y,
+        w = frame.w,
+        h = frame.h,
+        -- スクリーン情報
+        screenUUID = screen:getUUID(),
+        screenName = screen:name(),
+        -- スクリーン内相対位置（0.0 ~ 1.0）
+        relativeX = (frame.x - screenFrame.x) / screenFrame.w,
+        relativeY = (frame.y - screenFrame.y) / screenFrame.h,
+        relativeW = frame.w / screenFrame.w,
+        relativeH = frame.h / screenFrame.h,
+        -- Spaces情報
+        spaceID = spaceID
+      }
+      count = count + 1
+    end
+  end
+
+  local layouts = loadWindowLayouts()
+  layouts[key] = savedWindows
+
+  if saveWindowLayouts(layouts) then
+    hs.alert.show("保存: " .. count .. " ウィンドウ (" .. getMonitorSetLabel() .. ")")
+  end
+end)
+
+-- ctrl+cmd+]: 現在のモニターセットに対応する位置を復元。未起動アプリは起動してから配置
+hs.hotkey.bind(hyper, "]", function()
+  local key = getMonitorSetKey()
+  local layouts = loadWindowLayouts()
+  local savedWindows = layouts[key]
+
+  if not savedWindows or next(savedWindows) == nil then
+    hs.alert.show("保存されたレイアウトがありません (" .. getMonitorSetLabel() .. ")")
+    return
+  end
+
+  -- 未起動アプリを起動（bundleID単位）
+  local launchedCount = 0
+  local seenBundleIDs = {}
+  for _, data in pairs(savedWindows) do
+    if data.bundleID and not seenBundleIDs[data.bundleID] then
+      seenBundleIDs[data.bundleID] = true
+      if not hs.application.get(data.bundleID) then
+        hs.application.launchOrFocusByBundleID(data.bundleID)
+        launchedCount = launchedCount + 1
+      end
+    end
+  end
+
+  local savedCount = 0
+  for _ in pairs(savedWindows) do
+    savedCount = savedCount + 1
+  end
+
+  local restoredCount = applyLayout(savedWindows)
+  hs.alert.show("復元: " .. restoredCount .. " / " .. savedCount .. " ウィンドウ")
+
+  -- 起動したアプリのウィンドウ出現を待って再適用
+  -- ponytail: 固定4秒待ちの1回リトライ。起動が遅いアプリを拾えない場合は hs.timer.waitUntil 化
+  if launchedCount > 0 then
+    hs.timer.doAfter(4, function()
+      local retriedCount = applyLayout(savedWindows)
+      hs.alert.show("再復元: " .. retriedCount .. " / " .. savedCount .. " ウィンドウ")
+    end)
+  end
 end)
