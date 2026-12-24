@@ -117,6 +117,11 @@ Codex は `~/.codex/AGENTS.md`、opencode は `~/.config/opencode/AGENTS.md` と
 - コミットメッセージ: 英語、Conventional Commits prefix、imperative。`git commit -m` の 1 行形式を使い、heredoc は使わない。body は `-m` の追加で渡す。
 - ブランチ: `<prefix>/<short-kebab>`。
 - PR description: private リポジトリは日本語、public は英語。`Generated with Claude Code` / `Co-Authored-By` / `Summary` / `Test Plan` セクションは追加しない。
+- PR 作成: `gh pr create --draft` で Draft として作る。次の全てを確認してから `gh pr ready` で Open にする。
+  1. CI の成功
+  2. Copilot のレビューコメントへの対応完了
+  3. Terraform Plan の結果（Terraform 変更を含む PR のみ）
+  4. 人のレビュー
 
 ## Branch Creation
 
