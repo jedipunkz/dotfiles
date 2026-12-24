@@ -123,7 +123,7 @@ pace_seg() {
 
 # ── Session, worktree and PR segments ────────────────────────────────────────
 SESSION_SEG=""
-[ -n "$SESSION_NAME" ] && SESSION_SEG=" ${GRAY}|${RESET} \033[48;2;65;72;104m\033[38;2;192;202;245m ${SESSION_NAME//%/%%} ${RESET}"
+[ -n "$SESSION_NAME" ] && SESSION_SEG="\033[48;2;65;72;104m\033[38;2;192;202;245m ${SESSION_NAME//%/%%} ${RESET} ${GRAY}|${RESET} "
 
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
@@ -179,7 +179,7 @@ else
   DIFF_SEG=""
 fi
 
-printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}${SESSION_SEG}"
+printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${SESSION_SEG}${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
 
 # ── Usage rate limit bars ────────────────────────────────────────────────────
 # Assigns WINDOW_SEG. Each window may be absent independently (and the whole
