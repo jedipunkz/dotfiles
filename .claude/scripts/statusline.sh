@@ -124,7 +124,7 @@ pace_seg() {
 
 # ── Session, worktree and PR segments ────────────────────────────────────────
 SESSION_SEG=""
-[ -n "$SESSION_NAME" ] && SESSION_SEG="${PURPLE}${SESSION_NAME//%/%%}${RESET} ${GRAY}|${RESET} "
+[ -n "$SESSION_NAME" ] && SESSION_SEG="${PINK}${SESSION_NAME//%/%%}${RESET} ${GRAY}|${RESET} "
 
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
@@ -144,7 +144,7 @@ fi
 # rev-parse (not `-d .git`) so linked worktrees, where .git is a file, are detected
 if git -C "$CURRENT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   BRANCH=$(git -C "$CURRENT_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null)
-  BRANCH_SEG="${PINK}$BRANCH${RESET}"
+  BRANCH_SEG="${PURPLE}$BRANCH${RESET}"
 
   summarize_diff() {
     local numstat files insertions deletions
