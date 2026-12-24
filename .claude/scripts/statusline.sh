@@ -47,7 +47,7 @@ GREEN='\033[38;2;115;218;202m'    # #73daca - Green for success/additions
 YELLOW='\033[38;2;224;175;104m'   # #e0af68 - Yellow for changes
 RED='\033[38;2;247;118;142m'      # #f7768e - Red for deletions
 GRAY='\033[38;2;86;95;137m'       # #565f89 - Gray for separators
-PINK='\033[38;2;255;0;124m'       # #ff007c - Pink (magenta2) for branch
+PINK='\033[38;2;247;118;142m'     # #f7768e - Pink (rose) for branch
 RESET='\033[0m'
 
 # Effort segment: color by level, shown to the right of the model name
