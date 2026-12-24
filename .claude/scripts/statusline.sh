@@ -47,6 +47,7 @@ GREEN='\033[38;2;115;218;202m'    # #73daca - Green for success/additions
 YELLOW='\033[38;2;224;175;104m'   # #e0af68 - Yellow for changes
 RED='\033[38;2;247;118;142m'      # #f7768e - Red for deletions
 GRAY='\033[38;2;86;95;137m'       # #565f89 - Gray for separators
+PINK='\033[38;2;255;0;124m'       # #ff007c - Pink (magenta2) for branch
 RESET='\033[0m'
 
 # Effort segment: color by level, shown to the right of the model name
@@ -143,7 +144,7 @@ fi
 # rev-parse (not `-d .git`) so linked worktrees, where .git is a file, are detected
 if git -C "$CURRENT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   BRANCH=$(git -C "$CURRENT_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null)
-  BRANCH_SEG="${PURPLE}$BRANCH${RESET}"
+  BRANCH_SEG="${PINK}$BRANCH${RESET}"
 
   summarize_diff() {
     local numstat files insertions deletions
