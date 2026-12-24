@@ -1,8 +1,8 @@
 -- Hammerspoon モジュール化設定
 -- 各機能はmodulesディレクトリに分割されています
 
--- 位置情報サービスの権限をリクエスト（WiFi SSID取得に必要 - macOS 14+）
-hs.location.get()
+-- CLI (hs コマンド) からの操作を有効化
+require("hs.ipc")
 
 -- モジュール読み込み
 require("modules.window-management")   -- ウィンドウ位置調整、フルスクリーン、スリープ

@@ -47,6 +47,7 @@ GREEN='\033[38;2;115;218;202m'    # #73daca - Green for success/additions
 YELLOW='\033[38;2;224;175;104m'   # #e0af68 - Yellow for changes
 RED='\033[38;2;247;118;142m'      # #f7768e - Red for deletions
 GRAY='\033[38;2;86;95;137m'       # #565f89 - Gray for separators
+PINK='\033[38;2;247;118;142m'     # #f7768e - Pink (rose) for branch
 RESET='\033[0m'
 
 # Effort segment: color by level, shown to the right of the model name
@@ -123,7 +124,7 @@ pace_seg() {
 
 # ── Session, worktree and PR segments ────────────────────────────────────────
 SESSION_SEG=""
-[ -n "$SESSION_NAME" ] && SESSION_SEG=" ${GRAY}|${RESET} ${YELLOW}🏷️ ${SESSION_NAME//%/%%}${RESET}"
+[ -n "$SESSION_NAME" ] && SESSION_SEG="${PINK}${SESSION_NAME//%/%%}${RESET} ${GRAY}|${RESET} "
 
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
@@ -179,7 +180,7 @@ else
   DIFF_SEG=""
 fi
 
-printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}${SESSION_SEG}"
+printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${SESSION_SEG}${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
 
 # ── Usage rate limit bars ────────────────────────────────────────────────────
 # Assigns WINDOW_SEG. Each window may be absent independently (and the whole
