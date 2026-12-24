@@ -123,7 +123,7 @@ pace_seg() {
 
 # ── Session, worktree and PR segments ────────────────────────────────────────
 SESSION_SEG=""
-[ -n "$SESSION_NAME" ] && SESSION_SEG=" ${GRAY}|${RESET} ${YELLOW}🏷️ ${SESSION_NAME//%/%%}${RESET}"
+[ -n "$SESSION_NAME" ] && SESSION_SEG=" ${GRAY}|${RESET} \033[48;2;65;72;104m\033[38;2;192;202;245m ${SESSION_NAME//%/%%} ${RESET}"
 
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
