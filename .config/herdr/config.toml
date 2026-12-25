@@ -71,7 +71,7 @@ directory = "~/gm/.worktrees"
 # UI
 [ui]
 # accent = "#A78BFA"
-accent = "#B49CFF"
+accent = "#7DCFFF"
 tab_bar_right = [{ type = "datetime", format = "%H:%M" }]
 pane_scrollbars = false
 show_agent_labels_on_pane_borders = true
