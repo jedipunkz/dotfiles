@@ -84,6 +84,7 @@ alias pm="echo 'pull main' && git pull origin main"
 alias pms="echo 'pull master' && git pull origin master"
 alias tf="terraform"
 alias hdr="herdr"
+alias cl="claude"
 
 # ============================================================
 # ツール初期化
