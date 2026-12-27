@@ -47,7 +47,6 @@ GREEN='\033[38;2;115;218;202m'    # #73daca - Green for success/additions
 YELLOW='\033[38;2;224;175;104m'   # #e0af68 - Yellow for changes
 RED='\033[38;2;247;118;142m'      # #f7768e - Red for deletions
 GRAY='\033[38;2;86;95;137m'       # #565f89 - Gray for separators
-PINK='\033[38;2;247;118;142m'     # #f7768e - Pink (rose) for branch
 RESET='\033[0m'
 
 # Effort segment: color by level, shown to the right of the model name
@@ -124,7 +123,9 @@ pace_seg() {
 
 # ── Session, worktree and PR segments ────────────────────────────────────────
 SESSION_SEG=""
-[ -n "$SESSION_NAME" ] && SESSION_SEG="${PINK}${SESSION_NAME//%/%%}${RESET} ${GRAY}|${RESET} "
+# Muted dark purple (#6b5b9e, grayed TokyoNight purple) background with white text
+SESSION_BG='\033[48;2;107;91;158m\033[38;2;255;255;255m'
+[ -n "$SESSION_NAME" ] && SESSION_SEG="${SESSION_BG} ${SESSION_NAME//%/%%} ${RESET} ${GRAY}|${RESET} "
 
 WORKTREE_SEG=""
 [ -n "$WORKTREE" ] && WORKTREE_SEG=" ${GRAY}|${RESET} ${BLUE}🌿 $WORKTREE${RESET}"
@@ -162,7 +163,7 @@ if git -C "$CURRENT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   TRACKED_STATUS=$(git -C "$CURRENT_DIR" status --porcelain=v1 --untracked-files=no 2>/dev/null)
   TRACKED_CHANGED=$(printf "%s\n" "$TRACKED_STATUS" | grep -c '^[^?]' 2>/dev/null || true)
   UNTRACKED=$(git -C "$CURRENT_DIR" status --porcelain=v1 2>/dev/null | grep -c '^??' 2>/dev/null || true)
-  read -r WORKTREE_FILES WORKTREE_INSERTIONS WORKTREE_DELETIONS <<< "$(summarize_diff)"
+  read -r _ WORKTREE_INSERTIONS WORKTREE_DELETIONS <<< "$(summarize_diff)"
   read -r STAGED_FILES STAGED_INSERTIONS STAGED_DELETIONS <<< "$(summarize_diff --cached)"
   UNTRACKED=${UNTRACKED:-0}
   TRACKED_CHANGED=${TRACKED_CHANGED:-0}
@@ -180,7 +181,7 @@ else
   DIFF_SEG=""
 fi
 
-printf "🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${SESSION_SEG}${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
+printf "${SESSION_SEG}🤖 ${GREEN}$MODEL${RESET}${EFFORT_SEG} ${GRAY}|${RESET} ${CYAN}👻 $DIR_NAME${RESET} ${GRAY}|${RESET} 🚀 ${BRANCH_SEG}${WORKTREE_SEG}${PR_SEG}\n${DIFF_SEG}${CTX_COLOR}⚡ ${CTX_USED_INT}%%${RESET} ${GRAY}|${RESET} 🍣 ${GREEN}+${LINES_ADDED}${RESET} ${RED}-${LINES_REMOVED}${RESET}"
 
 # ── Usage rate limit bars ────────────────────────────────────────────────────
 # Assigns WINDOW_SEG. Each window may be absent independently (and the whole
